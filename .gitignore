@@ -1,0 +1,26 @@
+# IDE and OS files
+.DS_Store
+.idea/
+*.swp
+*.swo
+
+# Local environment files
+.env.local
+*.pem
+
+# --- Python Backend ---
+/backend/venv/
+/backend/__pycache__/
+/backend/translation/__pycache__/
+
+# --- Next.js Frontend ---
+/meet/node_modules/
+/meet/.next/
+/meet/out/
+/meet/build/
+/meet/.pnpm-debug.log*
+/meet/*.tsbuildinfo
+
+# --- Git LFS (Models) ---
+# These are handled by Git LFS, but we can still list them.
+# /backend/vosk_models/

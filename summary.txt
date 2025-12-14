@@ -1,0 +1,40 @@
+Project Name: Knect
+
+Objective: Knect is a real-time voice translation meeting application designed to facilitate communication across language barriers in virtual meetings. It provides real-time speech-to-speech translation, allowing participants to speak in their native language and have their speech translated and synthesized into the target language for other participants.
+
+Technology Stack and Architecture:
+
+Frontend (located in `meet/`):
+*   Framework: Next.js (React) with TypeScript.
+*   Real-time Communication: LiveKit for video conferencing and real-time audio/video streaming. The `@livekit/components-react` and `livekit-client` libraries are utilized for integrating LiveKit functionalities into the React application.
+*   UI/UX: Uses standard React components and CSS modules (`styles/Home.module.css`, `styles/SettingsMenu.module.css`).
+*   Token Generation: LiveKit access tokens are generated server-side via a Next.js API route (`app/api/token/route.ts`) using `livekit-server-sdk`, ensuring secure participant authentication.
+*   User Interface: Provides controls for users to input their name and select their preferred input language, output language, and the gender of the synthesized translation voice.
+
+Backend (located in `backend/`):
+*   Language: Python.
+*   Core Component: `bot.py` acts as the central orchestrator for the real-time translation pipeline. It connects to a LiveKit room as a bot participant.
+*   Speech-to-Text (ASR):
+    *   Utilizes the Vosk speech recognition toolkit (`vosk` library).
+    *   `transcribe.py` implements `VoskTranscriber` for low-level audio processing and `StreamingTranscriptionSession` for real-time transcription with pause-based segmentation.
+    *   Supports multiple languages with dedicated Vosk models (e.g., English, Hindi, Spanish, French) managed by a `ModelManager`.
+    *   Audio input is captured from the local microphone (e.g., "MacBook Air Microphone") at 48kHz mono int16.
+*   Translation:
+    *   `translation.py` implements a `TranslationPipeline` that uses LibreTranslate (an open-source machine translation system) for translating transcribed text. It handles asynchronous translation requests.
+*   Text-to-Speech (TTS):
+    *   Leverages macOS's built-in `say` command for speech synthesis.
+    *   Synthesized audio is converted to 48kHz mono PCM16 and played back to a virtual audio device (e.g., "VB-Cable Output"), which is then published by the browser to the LiveKit room.
+    *   Voice selection is based on the target language and desired gender, with fallbacks to available system voices.
+*   Audio Processing: Uses `sounddevice` for audio input/output and `numpy` for audio data manipulation.
+*   LiveKit Integration: The Python bot connects to the LiveKit server using `livekit.rtc` and `livekit.api` to receive participant metadata (for dynamic language/gender settings) and publish translated audio.
+
+Overall Workflow:
+1.  A user joins a meeting via the Next.js frontend, providing their name and translation preferences.
+2.  The frontend obtains a LiveKit token from its Next.js API backend and connects to the LiveKit room.
+3.  The Python backend bot also connects to the same LiveKit room.
+4.  The bot captures audio from a local microphone, transcribes it using Vosk, and translates the transcribed text using LibreTranslate based on the participant's settings.
+5.  The translated text is then converted to speech using macOS's `say` command and played back through a virtual audio cable.
+6.  The browser, publishing the virtual audio cable's output, broadcasts the translated speech to all participants in the LiveKit room.
+7.  The bot dynamically adjusts its ASR and TTS settings based on metadata received from connected participants.
+
+This architecture enables real-time, bidirectional voice translation within a LiveKit-powered video conferencing environment.
